@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paspor Batch SIRKULA</title>
+<meta name="description" content="Contoh halaman ketertelusuran batch kompos SIRKULA (data simulasi).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hijau-tua: #1e6b3a;
+    --hijau: #3f9b57;
+    --hijau-muda: #e6f3ea;
+    --hijau-sangat-muda: #f2faf5;
+    --teal: #2c7a8a;
+    --emas: #d4962c;
+    --bata: #c0504a;
+    --teks: #1d2b22;
+    --teks-redup: #5a6b60;
+    --garis: #d5e6da;
+    --bayang: 0 10px 30px rgba(30, 107, 58, 0.14);
+    --bayang-besar: 0 22px 44px rgba(30, 107, 58, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Lato', system-ui, sans-serif;
+    color: var(--teks);
+    background:
+      radial-gradient(circle at 10% 20%, rgba(63,155,87,0.10), transparent 40%),
+      radial-gradient(circle at 90% 60%, rgba(44,122,138,0.08), transparent 40%),
+      var(--hijau-sangat-muda);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 56px; position: relative; }
+
+  /* ---------- HERO ---------- */
+  header {
+    position: relative;
+    background: linear-gradient(135deg, #17582f 0%, #2f8a4b 55%, #4aa563 100%);
+    color: #fff;
+    padding: 36px 16px 90px;
+    overflow: hidden;
+  }
+  header .wrap { padding-bottom: 0; z-index: 2; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: 0.22; background: #fff; animation: melayang 9s ease-in-out infinite; }
+  .blob.b1 { width: 220px; height: 220px; left: -60px; top: -50px; }
+  .blob.b2 { width: 140px; height: 140px; right: 8%; top: 30px; animation-delay: -3s; opacity: 0.16; }
+  .blob.b3 { width: 90px; height: 90px; right: 30%; bottom: 20px; animation-delay: -6s; opacity: 0.14; }
+  .daun { position: absolute; width: 46px; height: 46px; opacity: 0.35; animation: jatuh 12s linear infinite; }
+  .daun.d1 { left: 12%; top: -40px; animation-delay: 0s; }
+  .daun.d2 { left: 48%; top: -40px; animation-delay: -5s; width: 34px; height: 34px; }
+  .daun.d3 { left: 82%; top: -40px; animation-delay: -9s; }
+  .merek { font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: 0.18em; font-size: 0.8rem; opacity: 0.92; }
+  h1 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: clamp(1.9rem, 6vw, 2.8rem); margin-top: 6px; line-height: 1.15; }
+  header p { opacity: 0.94; margin-top: 10px; max-width: 560px; }
+  .qr-hint {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; backdrop-filter: blur(4px);
+  }
+
+  .simulasi {
+    background: #fff7e3; border: 1px solid var(--emas); color: #7a5413;
+    border-radius: 14px; padding: 11px 16px; font-size: 0.88rem;
+    margin: -44px 0 18px; box-shadow: var(--bayang); position: relative; z-index: 3;
+  }
+  .simulasi strong { font-family: 'Montserrat', sans-serif; }
+
+  /* ---------- TAB ---------- */
+  .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.86rem;
+    border: 2px solid var(--hijau); background: #fff; color: var(--hijau-tua);
+    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .tab:hover { transform: translateY(-3px); box-shadow: var(--bayang); }
+  .tab[aria-selected="true"] { background: var(--hijau-tua); color: #fff; border-color: var(--hijau-tua); box-shadow: var(--bayang); }
+  .tab:focus-visible, .tahap:focus-visible, input[type=range]:focus-visible, .cek li:focus-visible { outline: 3px solid var(--emas); outline-offset: 3px; }
+
+  /* ---------- KARTU MENGAMBANG ---------- */
+  .kartu {
+    background: #fff; border: 1px solid var(--garis); border-radius: 18px; padding: 20px;
+    margin-bottom: 20px; box-shadow: var(--bayang);
+    transition: box-shadow .3s, transform .3s;
+  }
+  .kartu:hover { box-shadow: var(--bayang-besar); }
+  .kartu h2 {
+    font-family: 'Montserrat', sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--hijau-tua); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .kartu h2::before { content: ""; width: 22px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--hijau), var(--emas)); }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.tampak { opacity: 1; transform: none; }
+
+  .kepala-batch { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .kode { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.9rem; color: var(--hijau-tua); }
+  .sub { color: var(--teks-redup); font-size: 0.92rem; }
+  .status {
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.78rem;
+    padding: 7px 14px; border-radius: 999px; color: #fff; position: relative;
+  }
+  .status::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: inherit; z-index: -1; animation: denyut 2.2s ease-out infinite; }
+  .status.selesai { background: var(--hijau-tua); }
+  .status.matang { background: var(--teal); }
+  .status.proses { background: var(--emas); }
+
+  /* ---------- ANGKA MELAYANG ---------- */
+  .angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; perspective: 900px; }
+  .angka .item {
+    background: linear-gradient(145deg, #ffffff, var(--hijau-muda));
+    border: 1px solid var(--garis); border-radius: 16px; padding: 14px 16px;
+    box-shadow: 0 8px 20px rgba(30,107,58,0.12);
+    animation: mengambang 5s ease-in-out infinite;
+    transition: box-shadow .25s, transform .12s;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .angka .item:nth-child(2) { animation-delay: -1s; }
+  .angka .item:nth-child(3) { animation-delay: -2s; }
+  .angka .item:nth-child(4) { animation-delay: -3s; }
+  .angka .item:nth-child(5) { animation-delay: -4s; }
+  .angka .item:hover { animation-play-state: paused; box-shadow: var(--bayang-besar); }
+  .angka .n { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--hijau-tua); }
+  .angka .n small { font-size: 0.8rem; font-weight: 700; }
+  .angka .l { font-size: 0.82rem; color: var(--teks-redup); }
+
+  /* ---------- ASAL BAHAN ---------- */
+  .asal-grid { display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: center; }
+  .donat-wrap { position: relative; width: 170px; height: 170px; margin: 0 auto; }
+  .donat-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donat-wrap .tengah {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .donat-wrap .tengah b { font-size: 1.5rem; color: var(--hijau-tua); }
+  .donat-wrap .tengah span { font-size: 0.72rem; color: var(--teks-redup); }
+  .batang { margin-bottom: 12px; cursor: default; }
+  .batang .baris { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; gap: 8px; }
+  .batang .trek { background: var(--hijau-muda); border-radius: 999px; height: 12px; overflow: hidden; }
+  .batang .isi { height: 100%; border-radius: 999px; width: 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .batang:hover .isi { filter: brightness(1.15); }
+  .catatan-kecil { font-size: 0.82rem; color: var(--teks-redup); margin-top: 6px; }
+  @media (max-width: 600px) { .asal-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- GRAFIK + SLIDER ---------- */
+  .panel-suhu { display: grid; grid-template-columns: 1fr 120px; gap: 16px; align-items: stretch; }
+  .grafik-wrap { width: 100%; position: relative; }
+  svg { display: block; width: 100%; height: auto; }
+  .garis-suhu { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+  .garis-suhu.gambar { animation: lukis 2s ease forwards; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: var(--hijau-tua); color: #fff;
+    padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; white-space: nowrap;
+    transform: translate(-50%, -130%); opacity: 0; transition: opacity .15s;
+  }
+  .gauge { background: var(--hijau-sangat-muda); border: 1px solid var(--garis); border-radius: 16px; padding: 12px 8px; text-align: center; }
+  .gauge .suhu-besar { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--teal); }
+  .termo { width: 26px; height: 120px; background: #fff; border: 2px solid var(--garis); border-radius: 14px; margin: 8px auto; position: relative; overflow: hidden; }
+  .termo .cairan { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, var(--bata), var(--emas)); transition: height .4s ease; border-radius: 0 0 12px 12px; }
+  .gauge .fase { font-size: 0.74rem; color: var(--teks-redup); line-height: 1.25; min-height: 2.4em; }
+  .slider-baris { margin-top: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--teks-redup); }
+  .slider-baris b { font-family: 'Montserrat', sans-serif; color: var(--hijau-tua); min-width: 70px; }
+  input[type=range] { flex: 1; accent-color: var(--hijau-tua); height: 28px; cursor: pointer; }
+  .legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--teks-redup); margin-top: 8px; }
+  .legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  @media (max-width: 640px) { .panel-suhu { grid-template-columns: 1fr; } .gauge { display: flex; align-items: center; justify-content: space-around; gap: 10px; } .termo { height: 26px; width: 120px; margin: 0; } .termo .cairan { top: 0; right: auto; bottom: 0; height: 100% !important; transition: width .4s; border-radius: 12px 0 0 12px; } }
+
+  /* ---------- PERJALANAN BATCH ---------- */
+  .jalur { display: flex; gap: 6px; position: relative; margin-bottom: 14px; }
+  .jalur::before { content: ""; position: absolute; left: 6%; right: 6%; top: 21px; height: 4px; background: var(--garis); border-radius: 4px; }
+  .jalur .progres { position: absolute; left: 6%; top: 21px; height: 4px; background: linear-gradient(90deg, var(--hijau), var(--emas)); border-radius: 4px; width: 0; transition: width 1.1s ease; }
+  .tahap { flex: 1; background: none; border: none; cursor: pointer; text-align: center; font-family: 'Montserrat', sans-serif; position: relative; z-index: 1; padding: 0 2px; }
+  .tahap .bulat {
+    width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 6px; display: grid; place-items: center;
+    background: #fff; border: 4px solid var(--garis); font-weight: 800; color: var(--teks-redup);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .tahap:hover .bulat { transform: translateY(-4px) scale(1.06); box-shadow: var(--bayang); }
+  .tahap.selesai .bulat { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+  .tahap.berjalan .bulat { border-color: var(--emas); background: #fff7e3; color: #7a5413; animation: denyut-kecil 1.8s ease-in-out infinite; }
+  .tahap.aktif .bulat { box-shadow: 0 0 0 5px rgba(212,150,44,0.28); transform: scale(1.1); }
+  .tahap .nama { font-size: 0.68rem; font-weight: 700; color: var(--teks-redup); display: block; }
+  .tahap.aktif .nama { color: var(--hijau-tua); }
+  .detail-tahap {
+    background: var(--hijau-sangat-muda); border: 1px dashed var(--hijau); border-radius: 14px; padding: 14px 16px; min-height: 76px;
+    animation: muncul .35s ease;
+  }
+  .detail-tahap b { font-family: 'Montserrat', sans-serif; color: var(--hijau-tua); }
+  @media (max-width: 560px) { .tahap .nama { font-size: 0.58rem; } .tahap .bulat { width: 38px; height: 38px; } .jalur::before, .jalur .progres { top: 17px; } }
+
+  /* ---------- CHECKLIST ---------- */
+  .cek { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .cek li {
+    background: var(--hijau-sangat-muda); border: 1px solid var(--garis); border-radius: 12px; padding: 11px 13px;
+    font-size: 0.9rem; display: flex; gap: 10px; align-items: center; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .cek li:hover { transform: translateY(-3px); box-shadow: var(--bayang); }
+  .cek .tanda { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; color: #fff; background: var(--emas); transition: transform .4s; }
+  .cek .ya .tanda { background: var(--hijau); }
+  .cek li.balik .tanda { transform: rotateY(360deg); }
+  .cek .petunjuk { display: block; font-size: 0.75rem; color: var(--teks-redup); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--garis); }
+  th { font-family: 'Montserrat', sans-serif; font-size: 0.75rem; color: var(--hijau-tua); background: var(--hijau-muda); }
+  tbody tr { transition: background .2s; }
+  tbody tr:hover { background: var(--hijau-sangat-muda); }
+  .tabel-wrap { overflow-x: auto; }
+  footer { text-align: center; font-size: 0.8rem; color: var(--teks-redup); padding: 8px 16px 0; }
+
+  /* ---------- ANIMASI ---------- */
+  @keyframes mengambang { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  @keyframes melayang { 0%,100% { transform: translate(0,0); } 50% { transform: translate(18px,-22px); } }
+  @keyframes jatuh { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: .4; } 100% { transform: translateY(420px) rotate(260deg); opacity: 0; } }
+  @keyframes denyut { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.5); opacity: 0; } }
+  @keyframes denyut-kecil { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes lukis { to { stroke-dashoffset: 0; } }
+  @keyframes muncul { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    .garis-suhu { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <svg class="daun d1" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20 4C10 4 4 9 4 16c0 1.5.4 2.9 1 4 .6-5 4-9 9-11-4 3-6 6-7 10 1 .7 2.200 1 3.500 1 6 0 9.500-6 9.500-16z"/></svg>
+  <svg class="daun d2" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20 4C10 4 4 9 4 16c0 1.5.4 2.9 1 4 .6-5 4-9 9-11-4 3-6 6-7 10 1 .7 2.200 1 3.500 1 6 0 9.500-6 9.500-16z"/></svg>
+  <svg class="daun d3" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M20 4C10 4 4 9 4 16c0 1.5.4 2.9 1 4 .6-5 4-9 9-11-4 3-6 6-7 10 1 .7 2.200 1 3.500 1 6 0 9.500-6 9.500-16z"/></svg>
+  <div class="wrap">
+    <div class="merek">SIRKULA</div>
+    <h1>Paspor Batch</h1>
+    <p>Jejak asal, proses, dan hasil setiap batch kompos dalam satu halaman. Geser, ketuk, dan jelajahi datanya.</p>
+    <span class="qr-hint">Halaman ini dibuka dari QR pada label batch</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="simulasi" role="note">
+    <strong>Contoh data simulasi.</strong> Seluruh angka di halaman ini adalah ilustrasi untuk menunjukkan cara kerja sistem, bukan hasil lapangan. Pada pelaksanaan program, data berasal dari pencatatan harian operator.
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Pilih batch">
+    <button class="tab" role="tab" data-batch="B1" aria-selected="true">SRK-B1</button>
+    <button class="tab" role="tab" data-batch="B2" aria-selected="false">SRK-B2</button>
+    <button class="tab" role="tab" data-batch="B3" aria-selected="false">SRK-B3</button>
+  </div>
+
+  <section class="kartu reveal">
+    <div class="kepala-batch">
+      <div>
+        <div class="kode" id="kode"></div>
+        <div class="sub" id="subjudul"></div>
+      </div>
+      <span class="status" id="status"></span>
+    </div>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Ringkasan batch</h2>
+    <div class="angka" id="angka"></div>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Asal bahan baku</h2>
+    <div class="asal-grid">
+      <div class="donat-wrap">
+        <svg viewBox="0 0 42 42" id="donat" aria-hidden="true"></svg>
+        <div class="tengah"><b id="totalAsal"></b><span>kg bersih</span></div>
+      </div>
+      <div id="asal"></div>
+    </div>
+    <p class="catatan-kecil" id="catatanAsal"></p>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Suhu tumpukan</h2>
+    <div class="panel-suhu">
+      <div>
+        <div class="grafik-wrap" id="grafikWrap">
+          <svg id="grafik" viewBox="0 0 600 260" role="img" aria-label="Grafik suhu tumpukan kompos per hari"></svg>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="slider-baris">
+          <b id="hariLabel">Hari 1</b>
+          <input type="range" id="slider" min="0" max="0" value="0" aria-label="Geser untuk melihat suhu pada hari tertentu">
+        </div>
+      </div>
+      <div class="gauge">
+        <div>
+          <div class="suhu-besar" id="suhuBesar">0&deg;C</div>
+        </div>
+        <div class="termo"><div class="cairan" id="cairan"></div></div>
+        <div class="fase" id="fase"></div>
+      </div>
+    </div>
+    <div class="legenda">
+      <span style="--c: var(--teal)">Suhu tumpukan (&deg;C)</span>
+      <span style="--c: var(--emas)">Hari pembalikan</span>
+    </div>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Perjalanan batch</h2>
+    <div class="jalur" id="jalur"><div class="progres" id="progres"></div></div>
+    <div class="detail-tahap" id="detailTahap"></div>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Pemeriksaan kematangan</h2>
+    <ul class="cek" id="cek"></ul>
+    <p class="catatan-kecil">Ketuk kartu untuk membalik tandanya.</p>
+  </section>
+
+  <section class="kartu reveal">
+    <h2>Uji laboratorium dan pemanfaatan</h2>
+    <div class="tabel-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Keterangan</th></tr></thead>
+        <tbody id="lab"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SIRKULA: Microhub Residu Organik Berbasis Data dan Ketertelusuran Batch</p>
+  <p>Inovasi Muda Scholarship 2026</p>
+</footer>
+
+<script>
+  // ---------------------------------------------------------------
+  // DATA CONTOH (SIMULASI). Ganti nilai di bawah dengan data nyata
+  // saat program berjalan. Semua tampilan dibuat dari objek ini.
+  // ---------------------------------------------------------------
+  const DATA = {
+    B1: {
+      kode: "SRK-B1", sub: "Batch pertama, Bak 1",
+      status: { teks: "Selesai dan dimanfaatkan", kelas: "selesai" },
+      angka: [
+        { n: 60, s: "kg", l: "Bahan basah bersih" },
+        { n: 20, s: "kg", l: "Bahan kering (penyeimbang)" },
+        { teks: "3:1", l: "Rasio basah : kering" },
+        { n: 24, s: "kg", l: "Kompos hasil" },
+        { n: 30, s: "%", l: "Rendemen terhadap bahan awal" }
+      ],
+      asal: [
+        { nama: "Rumah tangga (20 KK)", kg: 36, warna: "#1e6b3a" },
+        { nama: "Warung atau usaha makanan", kg: 14, warna: "#2c7a8a" },
+        { nama: "Pasar", kg: 10, warna: "#d4962c" }
+      ],
+      ditolak: "Bahan ditolak saat penerimaan: 3,2 kg (plastik dan kemasan). Tidak dihitung dalam berat bersih.",
+      suhu: [30,38,48,55,60,62,58,56,54,52,50,47,45,42,40,38,36,34,32,31],
+      jarakHari: 3, balik: [4,7,10,13,16,19],
+      tahapSelesai: 6,
+      linimasa: [
+        { j: "Pilah dan timbang", k: "Hari 1 sampai 14. Setiap penerimaan dicatat per sumber." },
+        { j: "Bentuk batch", k: "Bahan basah dan kering dicampur di Bak 1, lalu dicatat komposisinya." },
+        { j: "Olah", k: "Pengomposan aktif dengan enam kali pembalikan tercatat." },
+        { j: "Matangkan", k: "Suhu tumpukan mendekati suhu ruang dan diperiksa kematangannya." },
+        { j: "Uji lab", k: "Satu sampel dikirim ke laboratorium." },
+        { j: "Manfaatkan", k: "Dipakai di Demoplot 1 dan dibagikan ke kelompok tani." }
+      ],
+      cek: [
+        { t: "Suhu mendekati suhu ruang", ok: true },
+        { t: "Warna cokelat gelap kehitaman", ok: true },
+        { t: "Bau seperti tanah", ok: true },
+        { t: "Tekstur remah dan gembur", ok: true },
+        { t: "Bahan asal tidak dikenali lagi", ok: true }
+      ],
+      lab: [
+        ["Sampel dikirim", "1 sampel"],
+        ["Parameter diuji", "Sesuai kesepakatan dengan laboratorium (acuan SNI 19-7030-2004)"],
+        ["Hasil", "Contoh tampilan hasil. Tautan laporan asli ditambahkan saat tersedia"],
+        ["Pemanfaatan", "Demoplot 1 (14 kg), kelompok tani (10 kg)"]
+      ]
+    },
+    B2: {
+      kode: "SRK-B2", sub: "Batch kedua, Bak 2",
+      status: { teks: "Tahap pematangan", kelas: "matang" },
+      angka: [
+        { n: 58, s: "kg", l: "Bahan basah bersih" },
+        { n: 19, s: "kg", l: "Bahan kering (penyeimbang)" },
+        { teks: "3:1", l: "Rasio basah : kering" },
+        { teks: "Belum", l: "Kompos hasil" },
+        { teks: "Belum", l: "Rendemen" }
+      ],
+      asal: [
+        { nama: "Rumah tangga (20 KK)", kg: 34, warna: "#1e6b3a" },
+        { nama: "Warung atau usaha makanan", kg: 15, warna: "#2c7a8a" },
+        { nama: "Pasar", kg: 9, warna: "#d4962c" }
+      ],
+      ditolak: "Bahan ditolak saat penerimaan: 2,6 kg (plastik). Tidak dihitung dalam berat bersih.",
+      suhu: [29,40,50,57,61,63,60,57,55,52,49,46,43,41],
+      jarakHari: 3, balik: [4,7,10,13],
+      tahapSelesai: 3,
+      linimasa: [
+        { j: "Pilah dan timbang", k: "Setiap penerimaan dicatat per sumber." },
+        { j: "Bentuk batch", k: "Bahan basah dan kering dicampur di Bak 2." },
+        { j: "Olah", k: "Empat kali pembalikan tercatat." },
+        { j: "Matangkan", k: "Suhu masih menurun, pemeriksaan dilakukan berkala." },
+        { j: "Uji lab", k: "Menunggu hasil pemeriksaan kematangan." },
+        { j: "Manfaatkan", k: "Dilanjutkan setelah lolos pemeriksaan (Gate 2)." }
+      ],
+      cek: [
+        { t: "Suhu mendekati suhu ruang", ok: false },
+        { t: "Warna cokelat gelap kehitaman", ok: false },
+        { t: "Bau seperti tanah", ok: true },
+        { t: "Tekstur remah dan gembur", ok: false },
+        { t: "Bahan asal tidak dikenali lagi", ok: false }
+      ],
+      lab: [
+        ["Sampel dikirim", "Belum"],
+        ["Parameter diuji", "Menunggu"],
+        ["Hasil", "Menunggu"],
+        ["Pemanfaatan", "Belum, menunggu pemeriksaan kematangan"]
+      ]
+    },
+    B3: {
+      kode: "SRK-B3", sub: "Batch ketiga, Bak 3",
+      status: { teks: "Pengomposan aktif", kelas: "proses" },
+      angka: [
+        { n: 62, s: "kg", l: "Bahan basah bersih" },
+        { n: 21, s: "kg", l: "Bahan kering (penyeimbang)" },
+        { teks: "3:1", l: "Rasio basah : kering" },
+        { teks: "Belum", l: "Kompos hasil" },
+        { teks: "Belum", l: "Rendemen" }
+      ],
+      asal: [
+        { nama: "Rumah tangga (20 KK)", kg: 38, warna: "#1e6b3a" },
+        { nama: "Warung atau usaha makanan", kg: 14, warna: "#2c7a8a" },
+        { nama: "Pasar", kg: 10, warna: "#d4962c" }
+      ],
+      ditolak: "Bahan ditolak saat penerimaan: 1,9 kg (plastik). Tidak dihitung dalam berat bersih.",
+      suhu: [31,41,52,58,63,64,61],
+      jarakHari: 3, balik: [4],
+      tahapSelesai: 2,
+      linimasa: [
+        { j: "Pilah dan timbang", k: "Setiap penerimaan dicatat per sumber." },
+        { j: "Bentuk batch", k: "Bahan basah dan kering dicampur di Bak 3." },
+        { j: "Olah", k: "Satu kali pembalikan tercatat, pemantauan masih berjalan." },
+        { j: "Matangkan", k: "Belum dimulai." },
+        { j: "Uji lab", k: "Belum dimulai." },
+        { j: "Manfaatkan", k: "Belum dimulai." }
+      ],
+      cek: [
+        { t: "Suhu mendekati suhu ruang", ok: false },
+        { t: "Warna cokelat gelap kehitaman", ok: false },
+        { t: "Bau seperti tanah", ok: false },
+        { t: "Tekstur remah dan gembur", ok: false },
+        { t: "Bahan asal tidak dikenali lagi", ok: false }
+      ],
+      lab: [
+        ["Sampel dikirim", "Belum"],
+        ["Parameter diuji", "Belum"],
+        ["Hasil", "Belum"],
+        ["Pemanfaatan", "Belum"]
+      ]
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const kurangGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = (n) => String(n).replace(".", ",");
+  let aktif = null;
+
+  // ---------- hitung naik ----------
+  function hitungNaik(el, target, sufiks) {
+    if (kurangGerak) { el.firstChild.nodeValue = target; return; }
+    const mulai = performance.now(), durasi = 1100;
+    function langkah(t) {
+      const p = Math.min((t - mulai) / durasi, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.firstChild.nodeValue = Math.round(target * e);
+      if (p < 1) requestAnimationFrame(langkah);
+    }
+    requestAnimationFrame(langkah);
+  }
+
+  // ---------- kemiringan 3D saat disentuh ----------
+  function pasangTilt(el) {
+    if (kurangGerak) return;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `rotateX(${(-y * 14).toFixed(1)}deg) rotateY(${(x * 14).toFixed(1)}deg) translateZ(8px)`;
+    });
+    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+  }
+
+  // ---------- render utama ----------
+  function tampilkan(kunci) {
+    const d = DATA[kunci]; aktif = d;
+    $("kode").textContent = d.kode;
+    $("subjudul").textContent = d.sub;
+    const st = $("status"); st.textContent = d.status.teks; st.className = "status " + d.status.kelas;
+
+    $("angka").innerHTML = d.angka.map(a =>
+      a.teks !== undefined
+        ? `<div class="item"><div class="n">${a.teks}</div><div class="l">${a.l}</div></div>`
+        : `<div class="item"><div class="n"><span data-target="${a.n}">0</span> <small>${a.s}</small></div><div class="l">${a.l}</div></div>`
+    ).join("");
+    document.querySelectorAll("#angka .item").forEach(pasangTilt);
+    document.querySelectorAll("#angka [data-target]").forEach(el => hitungNaik(el, +el.dataset.target));
+
+    gambarAsal(d);
+    gambarGrafik(d);
+    gambarJalur(d);
+
+    $("cek").innerHTML = d.cek.map((x, i) =>
+      `<li tabindex="0" role="button" data-i="${i}" class="${x.ok ? "ya" : ""}"><span class="tanda" aria-hidden="true">${x.ok ? "&#10003;" : "&hellip;"}</span><span>${x.t}<span class="petunjuk">${x.ok ? "Terpenuhi" : "Belum terpenuhi"}</span></span></li>`
+    ).join("");
+    document.querySelectorAll("#cek li").forEach(li => {
+      const balik = () => {
+        const ya = li.classList.toggle("ya");
+        li.classList.add("balik"); setTimeout(() => li.classList.remove("balik"), 450);
+        li.querySelector(".tanda").innerHTML = ya ? "&#10003;" : "&hellip;";
+        li.querySelector(".petunjuk").textContent = ya ? "Terpenuhi" : "Belum terpenuhi";
+      };
+      li.addEventListener("click", balik);
+      li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); balik(); } });
+    });
+
+    $("lab").innerHTML = d.lab.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join("");
+  }
+
+  // ---------- asal bahan: donat + batang ----------
+  function gambarAsal(d) {
+    const total = d.asal.reduce((t, x) => t + x.kg, 0);
+    $("totalAsal").textContent = fmt(total);
+    const r = 15.915, keliling = 2 * Math.PI * r;
+    let offset = 0, svg = `<circle cx="21" cy="21" r="${r}" fill="none" stroke="#e6f3ea" stroke-width="6"/>`;
+    d.asal.forEach((x) => {
+      const pj = (x.kg / total) * keliling;
+      svg += `<circle cx="21" cy="21" r="${r}" fill="none" stroke="${x.warna}" stroke-width="6" stroke-dasharray="0 ${keliling}" stroke-dashoffset="${-offset}" data-pj="${pj}" style="transition: stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)"><title>${x.nama}: ${fmt(x.kg)} kg</title></circle>`;
+      offset += pj;
+    });
+    $("donat").innerHTML = svg;
+    $("asal").innerHTML = d.asal.map(x => {
+      const p = Math.round((x.kg / total) * 100);
+      return `<div class="batang"><div class="baris"><span>${x.nama}</span><span><strong>${fmt(x.kg)} kg</strong> (${p}%)</span></div><div class="trek"><div class="isi" data-w="${p}" style="background:${x.warna}"></div></div></div>`;
+    }).join("");
+    $("catatanAsal").textContent = d.ditolak;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll("#donat circle[data-pj]").forEach(c => c.setAttribute("stroke-dasharray", `${c.dataset.pj} ${keliling}`));
+      document.querySelectorAll(".isi").forEach(el => { el.style.width = el.dataset.w + "%"; });
+    }));
+  }
+
+  // ---------- grafik suhu interaktif ----------
+  const G = { W: 600, H: 260, kiri: 44, kanan: 16, atas: 16, bawah: 40, minY: 20, maxY: 70 };
+  function fase(v, prev, i, n) {
+    if (v >= 55) return "Fase suhu tinggi: mikroba paling aktif";
+    if (prev !== null && v > prev) return "Fase awal: suhu mulai naik";
+    if (v > 40) return "Fase pendinginan: suhu menurun";
+    return "Fase pematangan: mendekati suhu ruang";
+  }
+  function gambarGrafik(d) {
+    const { W, H, kiri, kanan, atas, bawah, minY, maxY } = G;
+    const lebar = W - kiri - kanan, tinggi = H - atas - bawah, n = d.suhu.length;
+    const x = (i) => kiri + (n === 1 ? 0 : (i / (n - 1)) * lebar);
+    const y = (v) => atas + tinggi - ((v - minY) / (maxY - minY)) * tinggi;
+
+    let s = `<defs><linearGradient id="isiGrafik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c7a8a" stop-opacity="0.28"/><stop offset="1" stop-color="#2c7a8a" stop-opacity="0"/></linearGradient></defs>`;
+    for (let v = minY; v <= maxY; v += 10) {
+      s += `<line x1="${kiri}" x2="${W - kanan}" y1="${y(v)}" y2="${y(v)}" stroke="#d5e6da" stroke-width="1"/>`;
+      s += `<text x="${kiri - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5a6b60">${v}</text>`;
+    }
+    s += `<rect x="${kiri}" y="${y(65)}" width="${lebar}" height="${y(55) - y(65)}" fill="#3f9b57" opacity="0.12"/>`;
+    s += `<text x="${W - kanan - 4}" y="${y(65) + 12}" text-anchor="end" font-size="10" fill="#1e6b3a">zona suhu tinggi</text>`;
+
+    const titik = d.suhu.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+    s += `<polygon points="${x(0)},${atas + tinggi} ${titik} ${x(n - 1)},${atas + tinggi}" fill="url(#isiGrafik)"/>`;
+
+    d.balik.forEach(h => {
+      const i = Math.round((h - 1) / d.jarakHari);
+      if (i < n) {
+        s += `<line x1="${x(i)}" x2="${x(i)}" y1="${atas}" y2="${atas + tinggi}" stroke="#d4962c" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+        s += `<circle cx="${x(i)}" cy="${atas + tinggi}" r="4.5" fill="#d4962c"><title>Pembalikan hari ke-${h}</title></circle>`;
+      }
+    });
+
+    s += `<polyline class="garis-suhu" points="${titik}" fill="none" stroke="#2c7a8a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    d.suhu.forEach((v, i) => {
+      s += `<circle class="titik" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="4" fill="#fff" stroke="#2c7a8a" stroke-width="2.5" style="cursor:pointer"/>`;
+    });
+    // penanda aktif
+    s += `<g id="penanda"><line id="penandaGaris" y1="${atas}" y2="${atas + tinggi}" stroke="#1e6b3a" stroke-width="1.5" opacity="0.5"/><circle id="penandaTitik" r="8" fill="#e6f3ea" stroke="#1e6b3a" stroke-width="3"/></g>`;
+
+    for (let i = 0; i < n; i += Math.ceil(n / 7)) {
+      s += `<text x="${x(i)}" y="${H - 18}" text-anchor="middle" font-size="11" fill="#5a6b60">${i * d.jarakHari + 1}</text>`;
+    }
+    s += `<text x="${kiri + lebar / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="#5a6b60">Hari ke-</text>`;
+    s += `<text x="12" y="${atas + tinggi / 2}" text-anchor="middle" font-size="11" fill="#5a6b60" transform="rotate(-90 12 ${atas + tinggi / 2})">&deg;C</text>`;
+    $("grafik").innerHTML = s;
+
+    const garis = document.querySelector(".garis-suhu");
+    const len = garis.getTotalLength ? Math.ceil(garis.getTotalLength()) : 1400;
+    garis.style.strokeDasharray = len; garis.style.strokeDashoffset = len;
+    requestAnimationFrame(() => requestAnimationFrame(() => garis.classList.add("gambar")));
+    garis.style.setProperty("--len", len);
+    if (!kurangGerak) { garis.style.animation = "none"; garis.getBoundingClientRect(); garis.style.transition = "stroke-dashoffset 2s ease"; requestAnimationFrame(() => { garis.style.strokeDashoffset = 0; }); }
+    else { garis.style.strokeDashoffset = 0; }
+
+    const sl = $("slider"); sl.max = n - 1; sl.value = n - 1;
+    sl.oninput = () => pilihHari(+sl.value);
+    document.querySelectorAll(".titik").forEach(t => {
+      const i = +t.dataset.i;
+      t.addEventListener("pointerenter", () => { pilihHari(i); sl.value = i; });
+      t.addEventListener("click", () => { pilihHari(i); sl.value = i; });
+    });
+    pilihHari(n - 1);
+  }
+
+  function pilihHari(i) {
+    const d = aktif, { W, kiri, kanan, atas, bawah, H, minY, maxY } = G;
+    const lebar = W - kiri - kanan, tinggi = H - atas - bawah, n = d.suhu.length;
+    const px = kiri + (n === 1 ? 0 : (i / (n - 1)) * lebar);
+    const py = atas + tinggi - ((d.suhu[i] - minY) / (maxY - minY)) * tinggi;
+    const g = $("penandaGaris"), t = $("penandaTitik");
+    g.setAttribute("x1", px); g.setAttribute("x2", px); t.setAttribute("cx", px); t.setAttribute("cy", py);
+    const hari = i * d.jarakHari + 1, v = d.suhu[i], prev = i > 0 ? d.suhu[i - 1] : null;
+    $("hariLabel").textContent = "Hari " + hari;
+    $("suhuBesar").innerHTML = v + "&deg;C";
+    const persen = Math.max(0, Math.min(100, ((v - minY) / (maxY - minY)) * 100));
+    const c = $("cairan");
+    if (matchMedia("(max-width: 640px)").matches) { c.style.width = persen + "%"; c.style.height = "100%"; }
+    else { c.style.height = persen + "%"; c.style.width = ""; }
+    $("fase").textContent = fase(v, prev, i, n);
+    const tip = $("tooltip"), wrap = $("grafikWrap"), svg = $("grafik");
+    const skala = svg.getBoundingClientRect().width / W;
+    tip.style.left = (px * skala) + "px"; tip.style.top = (py * skala) + "px";
+    tip.textContent = "Hari " + hari + ": " + v + " \u00B0C";
+    tip.style.opacity = 1;
+    clearTimeout(tip._w); tip._w = setTimeout(() => { tip.style.opacity = 0; }, 1800);
+  }
+
+  // ---------- perjalanan batch ----------
+  function gambarJalur(d) {
+    const jalur = $("jalur");
+    jalur.querySelectorAll(".tahap").forEach(e => e.remove());
+    d.linimasa.forEach((x, i) => {
+      const kelas = i < d.tahapSelesai ? "selesai" : (i === d.tahapSelesai ? "berjalan" : "");
+      const b = document.createElement("button");
+      b.className = "tahap " + kelas; b.type = "button";
+      b.innerHTML = `<span class="bulat">${i < d.tahapSelesai ? "&#10003;" : i + 1}</span><span class="nama">${x.j}</span>`;
+      b.addEventListener("click", () => pilihTahap(i));
+      jalur.appendChild(b);
+    });
+    const n = d.linimasa.length;
+    const lebarPenuh = 88; // persen, selaras dengan left/right 6%
+    const maju = Math.min(d.tahapSelesai, n - 1);
+    $("progres").style.width = "0";
+    requestAnimationFrame(() => requestAnimationFrame(() => { $("progres").style.width = (lebarPenuh * (maju / (n - 1))) + "%"; }));
+    pilihTahap(Math.min(d.tahapSelesai, n - 1));
+  }
+  function pilihTahap(i) {
+    const d = aktif;
+    document.querySelectorAll(".tahap").forEach((e, k) => e.classList.toggle("aktif", k === i));
+    const status = i < d.tahapSelesai ? "Selesai" : (i === d.tahapSelesai ? "Sedang berjalan" : "Belum dimulai");
+    const kotak = $("detailTahap");
+    kotak.style.animation = "none"; kotak.getBoundingClientRect(); kotak.style.animation = "";
+    kotak.innerHTML = `<b>${i + 1}. ${d.linimasa[i].j}</b> &middot; ${status}<br>${d.linimasa[i].k}`;
+  }
+
+  // ---------- kemunculan saat gulir ----------
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("tampak"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // ---------- tab ----------
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", "false"));
+      btn.setAttribute("aria-selected", "true");
+      tampilkan(btn.dataset.batch);
+    });
+  });
+
+  // Buka batch dari alamat, contoh: ...index.html?batch=B2
+  const param = new URLSearchParams(location.search).get("batch");
+  const awal = param && DATA[param.toUpperCase()] ? param.toUpperCase() : "B1";
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.batch === awal)));
+  tampilkan(awal);
+  addEventListener("resize", () => { if (aktif) pilihHari(+$("slider").value); });
+</script>
+</body>
+</html>
